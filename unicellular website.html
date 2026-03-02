@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Unicellular Pvt Ltd – Telecom Infrastructure Solutions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+:root{
+  --navy:#040c1b;--deep:#071428;--card:#0b1e38;--card2:#0d2040;
+  --blue:#0a6cf5;--blue-lt:#2584ff;--cyan:#00d4ff;--accent:#f5a623;
+  --green:#00e676;--text:#c0d4ee;--muted:#4a6585;
+  --border:rgba(10,108,245,.18);--white:#ffffff;
+  --font-disp:'Bebas Neue',sans-serif;
+  --font-head:'Rajdhani',sans-serif;
+  --font-body:'IBM Plex Sans',sans-serif;
+  --ease:cubic-bezier(.25,.46,.45,.94);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;font-size:16px}
+body{background:var(--navy);color:var(--text);font-family:var(--font-body);overflow-x:hidden;cursor:none}
+a{text-decoration:none;color:inherit}
+img{max-width:100%;display:block}
+ul{list-style:none}
+button{border:none;background:none;cursor:none}
+input,textarea,select{font-family:var(--font-body)}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--navy)}
+::-webkit-scrollbar-thumb{background:var(--blue);border-radius:3px}
+
+/* ── CANVAS ── */
+#pcanvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5}
+
+/* ── CURSOR ── */
+.cdot{width:8px;height:8px;background:var(--cyan);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .15s,height .15s}
+.cring{width:32px;height:32px;border:2px solid rgba(0,212,255,.5);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .3s,height .3s,border-color .3s}
+
+/* ── LAYOUT ── */
+.container{max-width:1240px;margin:0 auto;padding:0 24px}
+.section{padding:100px 0;position:relative;z-index:1}
+
+/* ── SECTION HEADER ── */
+.stag{display:inline-block;font-family:var(--font-head);font-size:.78rem;font-weight:700;letter-spacing:.25em;text-transform:uppercase;color:var(--cyan);background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.2);padding:6px 16px;border-radius:40px;margin-bottom:18px}
+.sheader{text-align:center;max-width:680px;margin:0 auto 64px}
+.stitle{font-family:var(--font-disp);font-size:clamp(2.2rem,4vw,3.4rem);letter-spacing:.04em;color:var(--white);line-height:1.1;margin-bottom:16px}
+.sdesc{font-size:1rem;color:var(--muted);line-height:1.75}
+
+/* ── BUTTONS ── */
+.btn-p{display:inline-flex;align-items:center;gap:10px;padding:14px 30px;background:var(--blue);color:var(--white);font-family:var(--font-head);font-size:1rem;font-weight:700;letter-spacing:.06em;border-radius:6px;position:relative;overflow:hidden;transition:transform .25s var(--ease),box-shadow .25s}
+.btn-p:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(10,108,245,.5)}
+.btn-p i{font-size:.9rem;transition:transform .25s}
+.btn-p:hover i{transform:translateX(4px)}
+.btn-o{display:inline-flex;align-items:center;gap:10px;padding:13px 28px;border:1.5px solid var(--border);color:var(--text);font-family:var(--font-head);font-size:1rem;font-weight:600;letter-spacing:.06em;border-radius:6px;backdrop-filter:blur(6px);transition:border-color .25s,color .25s,background .25s}
+.btn-o:hover{border-color:var(--cyan);color:var(--cyan);background:rgba(0,212,255,.06)}
+.fw{width:100%;justify-content:center}
+
+/* ══════════════════════════════════════
+   NAVBAR
+══════════════════════════════════════ */
+#navbar{position:fixed;top:0;left:0;right:0;z-index:1000;padding:18px 0;transition:padding .4s,background .4s,box-shadow .4s}
+#navbar.scrolled{padding:10px 0;background:rgba(4,12,27,.93);backdrop-filter:blur(20px);box-shadow:0 1px 0 var(--border),0 8px 32px rgba(0,0,0,.4)}
+.nav-c{max-width:1240px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between}
+
+.logo{display:flex;align-items:center;gap:12px}
+.logo-i{width:38px;height:38px;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-end;gap:4px;padding:6px;background:var(--blue);border-radius:8px;position:relative;overflow:hidden}
+.logo-i::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.2),transparent)}
+.ls{display:block;background:var(--white);border-radius:2px;height:3px;animation:sp 1.6s ease-in-out infinite}
+.ls:nth-child(1){width:50%;animation-delay:0s}
+.ls:nth-child(2){width:70%;animation-delay:.2s}
+.ls:nth-child(3){width:100%;animation-delay:.4s}
+@keyframes sp{0%,100%{opacity:.5}50%{opacity:1}}
+.logo-t{display:flex;flex-direction:column;line-height:1}
+.logo-m{font-family:var(--font-disp);font-size:1.3rem;letter-spacing:.1em;color:var(--white)}
+.logo-s{font-family:var(--font-head);font-size:.65rem;letter-spacing:.3em;color:var(--cyan);font-weight:600}
+
+.nav-links{display:flex;align-items:center;gap:36px}
+.nav-links a{font-family:var(--font-head);font-size:.95rem;font-weight:600;letter-spacing:.06em;color:var(--text);position:relative;transition:color .25s}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;background:var(--cyan);transition:width .3s var(--ease)}
+.nav-links a:hover{color:var(--white)}
+.nav-links a:hover::after{width:100%}
+.nav-links .ncta{padding:9px 22px;background:var(--blue);color:var(--white);border-radius:6px;transition:background .25s,box-shadow .25s}
+.nav-links .ncta::after{display:none}
+.nav-links .ncta:hover{background:var(--blue-lt);box-shadow:0 6px 20px rgba(10,108,245,.45)}
+
+.ham{display:none;flex-direction:column;gap:5px;padding:8px}
+.ham span{display:block;width:24px;height:2px;background:var(--white);border-radius:2px;transition:transform .3s,opacity .3s}
+.ham.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.ham.open span:nth-child(2){opacity:0}
+.ham.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+/* ══════════════════════════════════════
+   HERO
+══════════════════════════════════════ */
+.hero{min-height:100vh;display:flex;align-items:center;padding:120px 24px 80px;position:relative;overflow:hidden;max-width:1240px;margin:0 auto;gap:60px}
+.hgrid{position:absolute;inset:0;background-image:linear-gradient(rgba(10,108,245,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(10,108,245,.06) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse at 60% 40%,black 30%,transparent 70%);pointer-events:none}
+.hcontent{flex:1;max-width:620px;position:relative;z-index:1}
+.hbadge{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-head);font-size:.78rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--cyan);border:1px solid rgba(0,212,255,.25);background:rgba(0,212,255,.06);padding:7px 16px;border-radius:40px;margin-bottom:28px}
+.bdot{width:7px;height:7px;background:var(--cyan);border-radius:50%;animation:blink 1.4s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.htitle{font-family:var(--font-disp);font-size:clamp(3rem,6vw,5.5rem);line-height:1;letter-spacing:.04em;color:var(--white);margin-bottom:28px}
+.htitle .line{display:block}
+.htitle .aline{color:transparent;background:linear-gradient(90deg,var(--blue),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hdesc{font-size:1.05rem;color:var(--muted);line-height:1.8;max-width:500px;margin-bottom:36px}
+.hact{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:40px}
+.htags{display:flex;gap:10px;flex-wrap:wrap}
+.htags span{font-family:var(--font-head);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--border);padding:5px 14px;border-radius:4px;transition:color .25s,border-color .25s,background .25s}
+.htags span:hover{color:var(--cyan);border-color:rgba(0,212,255,.3);background:rgba(0,212,255,.05)}
+
+/* HERO VISUAL */
+.hvisual{flex:0 0 380px;display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+.towerw{position:relative;width:200px;height:340px;display:flex;flex-direction:column;align-items:center}
+.tbody{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;flex:1}
+.tseg{background:linear-gradient(180deg,rgba(10,108,245,.25),rgba(10,108,245,.12));border:1px solid rgba(10,108,245,.4);border-radius:4px;animation:tglow 3s ease-in-out infinite alternate}
+.s1{width:32px;height:70px;margin-bottom:4px}.s2{width:52px;height:70px;margin-bottom:4px;animation-delay:.3s}.s3{width:72px;height:70px;margin-bottom:4px;animation-delay:.6s}.s4{width:90px;height:60px;animation-delay:.9s}
+@keyframes tglow{0%{box-shadow:0 0 8px rgba(10,108,245,.2)}100%{box-shadow:0 0 24px rgba(10,108,245,.6),inset 0 0 16px rgba(0,212,255,.1)}}
+.ttop{width:6px;height:40px;background:linear-gradient(180deg,var(--cyan),var(--blue));margin-bottom:4px;box-shadow:0 0 12px var(--cyan)}
+.tlight{width:12px;height:12px;background:var(--accent);border-radius:50%;box-shadow:0 0 16px var(--accent),0 0 32px rgba(245,166,35,.4);animation:lb 1.2s step-end infinite}
+@keyframes lb{0%,100%{opacity:1}50%{opacity:.1}}
+.tbase{width:120px;height:12px;background:linear-gradient(90deg,transparent,var(--blue),transparent);border-radius:6px;opacity:.6}
+.srings{position:absolute;top:10px;left:50%;transform:translateX(-50%)}
+.ring{position:absolute;top:0;left:50%;border-radius:50%;border:1.5px solid var(--cyan);transform:translate(-50%,-50%);animation:re 3s ease-out infinite;opacity:0}
+.r1{width:60px;height:60px;animation-delay:0s}.r2{width:100px;height:100px;animation-delay:.6s}.r3{width:140px;height:140px;animation-delay:1.2s}
+@keyframes re{0%{transform:translate(-50%,-50%) scale(.3);opacity:.7}100%{transform:translate(-50%,-50%) scale(1.4);opacity:0}}
+.dl{position:absolute;width:2px;background:linear-gradient(180deg,var(--cyan),transparent);border-radius:2px;animation:df 2s ease-in-out infinite}
+.dl1{height:80px;top:60px;left:20px;animation-delay:0s}.dl2{height:60px;top:80px;right:20px;animation-delay:.5s}.dl3{height:100px;top:40px;left:50%;animation-delay:1s}
+@keyframes df{0%,100%{opacity:0;transform:scaleY(0);transform-origin:top}50%{opacity:1;transform:scaleY(1)}}
+.hscroll{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font-family:var(--font-head);font-size:.7rem;letter-spacing:.2em;color:var(--muted)}
+.sline{width:1px;height:40px;background:linear-gradient(180deg,var(--muted),transparent);animation:sd 1.8s ease-in-out infinite}
+@keyframes sd{0%{transform:scaleY(0);transform-origin:top;opacity:1}100%{transform:scaleY(1);transform-origin:top;opacity:0}}
+
+/* ══════════════════════════════════════
+   TICKER
+══════════════════════════════════════ */
+.ticker{background:rgba(10,108,245,.08);border-top:1px solid var(--border);border-bottom:1px solid var(--border);overflow:hidden;padding:14px 0;position:relative;z-index:1}
+.ttrack{display:flex;align-items:center;gap:36px;white-space:nowrap;animation:ts 30s linear infinite}
+.ttrack span{font-family:var(--font-head);font-size:.9rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text)}
+.ttrack i{color:var(--blue);font-size:.7rem}
+@keyframes ts{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ══════════════════════════════════════
+   SERVICES
+══════════════════════════════════════ */
+.svcsec{background:radial-gradient(ellipse at 50% 0%,rgba(10,108,245,.07),transparent 60%)}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:24px}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:36px 32px;position:relative;overflow:hidden;transition:transform .35s var(--ease),border-color .35s,box-shadow .35s;cursor:default}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--blue),var(--cyan),transparent);transform:scaleX(0);transition:transform .4s var(--ease)}
+.sc:hover{transform:translateY(-8px);border-color:rgba(10,108,245,.45);box-shadow:0 24px 60px rgba(10,108,245,.18)}
+.sc:hover::before{transform:scaleX(1)}
+.cglow{position:absolute;top:-40px;right:-40px;width:180px;height:180px;background:radial-gradient(circle,rgba(10,108,245,.12),transparent 70%);pointer-events:none;opacity:0;transition:opacity .4s}
+.sc:hover .cglow{opacity:1}
+.sico{width:54px;height:54px;background:rgba(10,108,245,.12);border:1px solid rgba(10,108,245,.3);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--cyan);margin-bottom:20px;transition:background .3s,transform .3s}
+.sc:hover .sico{background:rgba(10,108,245,.25);transform:scale(1.1)}
+.sc h3{font-family:var(--font-head);font-size:1.2rem;font-weight:700;color:var(--white);margin-bottom:12px}
+.sc p{font-size:.92rem;color:var(--muted);line-height:1.7;margin-bottom:16px}
+.sc ul{display:flex;flex-direction:column;gap:7px}
+.sc ul li{font-family:var(--font-head);font-size:.82rem;font-weight:600;letter-spacing:.04em;color:var(--text);display:flex;align-items:center;gap:8px}
+.sc ul li::before{content:'';display:block;width:4px;height:4px;background:var(--blue);border-radius:50%;flex-shrink:0}
+.carrow{position:absolute;bottom:28px;right:28px;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);transition:border-color .3s,color .3s,background .3s,transform .3s}
+.sc:hover .carrow{border-color:var(--blue);color:var(--blue);background:rgba(10,108,245,.1);transform:rotate(45deg)}
+
+/* ══════════════════════════════════════
+   ABOUT
+══════════════════════════════════════ */
+.aboutsec{background:linear-gradient(180deg,var(--navy),var(--deep),var(--navy))}
+.agrid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.awrap{position:relative;height:400px}
+.abg{position:absolute;inset:0;background:linear-gradient(135deg,rgba(10,108,245,.12),rgba(0,212,255,.06));border-radius:24px;border:1px solid var(--border)}
+.asc{position:absolute;bottom:-20px;right:-20px;background:var(--card2);border:1px solid rgba(10,108,245,.35);border-radius:16px;padding:28px 32px;display:flex;flex-direction:column;gap:20px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.asci{display:flex;flex-direction:column;align-items:center}
+.asnn{font-family:var(--font-disp);font-size:2.6rem;color:var(--white);line-height:1}
+.asnn+span{font-family:var(--font-disp);font-size:2rem;color:var(--cyan)}
+.ascl{font-family:var(--font-head);font-size:.75rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.ascdiv{width:100%;height:1px;background:var(--border)}
+.acbadge{position:absolute;top:24px;left:24px;background:rgba(10,108,245,.15);backdrop-filter:blur(12px);border:1px solid rgba(10,108,245,.35);border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:12px;font-family:var(--font-head);font-size:.8rem;font-weight:700;color:var(--text);line-height:1.4}
+.acbadge i{font-size:1.4rem;color:var(--accent)}
+
+/* tower illustration inside about */
+.atower{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);opacity:.18;font-size:120px;color:var(--blue)}
+
+.acon .stag{margin-bottom:14px}
+.acon .stitle{text-align:left;margin-bottom:20px}
+.acon p{font-size:.97rem;color:var(--muted);line-height:1.8;margin-bottom:18px}
+.afeats{display:flex;flex-direction:column;gap:18px;margin:32px 0}
+.afi{display:flex;align-items:flex-start;gap:14px;padding:16px;background:rgba(10,108,245,.06);border:1px solid var(--border);border-radius:10px;transition:background .3s,border-color .3s}
+.afi:hover{background:rgba(10,108,245,.12);border-color:rgba(10,108,245,.35)}
+.afic{color:var(--cyan);font-size:1.2rem;margin-top:2px;flex-shrink:0}
+.afi strong{display:block;font-family:var(--font-head);font-size:1rem;font-weight:700;color:var(--white);margin-bottom:3px}
+.afi span{font-size:.88rem;color:var(--muted);line-height:1.55}
+
+/* ══════════════════════════════════════
+   STATS
+══════════════════════════════════════ */
+.statsec{background:linear-gradient(135deg,rgba(10,108,245,.1),rgba(0,212,255,.04));border-top:1px solid var(--border);border-bottom:1px solid var(--border);overflow:hidden}
+.stbgo{position:absolute;inset:0;background-image:radial-gradient(circle at 20% 50%,rgba(10,108,245,.15) 0%,transparent 50%),radial-gradient(circle at 80% 50%,rgba(0,212,255,.08) 0%,transparent 50%);pointer-events:none}
+.statg{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.stc{text-align:center;padding:42px 20px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:16px;transition:transform .3s,border-color .3s,background .3s;position:relative;overflow:hidden}
+.stc::before{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:60%;height:2px;background:linear-gradient(90deg,transparent,var(--blue),transparent);transition:width .4s}
+.stc:hover{transform:translateY(-6px);border-color:rgba(10,108,245,.4);background:rgba(10,108,245,.08);box-shadow:0 0 40px rgba(10,108,245,.22)}
+.stc:hover::before{width:90%}
+.stico{font-size:2rem;color:var(--blue);margin-bottom:16px}
+.stn{font-family:var(--font-disp);font-size:3.2rem;color:var(--white);line-height:1;margin-bottom:8px}
+.stplus{font-size:2.4rem;color:var(--cyan)}
+.stl{font-family:var(--font-head);font-size:.8rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* ══════════════════════════════════════
+   CLIENTS
+══════════════════════════════════════ */
+.clsec{padding:60px 0}
+.clscroll{overflow:hidden;position:relative}
+.clscroll::before,.clscroll::after{content:'';position:absolute;top:0;bottom:0;width:100px;z-index:1}
+.clscroll::before{left:0;background:linear-gradient(90deg,var(--navy),transparent)}
+.clscroll::after{right:0;background:linear-gradient(270deg,var(--navy),transparent)}
+.cltrack{display:flex;gap:24px;align-items:center;animation:cls 22s linear infinite}
+.cllogo{flex-shrink:0;padding:16px 32px;background:var(--card);border:1px solid var(--border);border-radius:10px;transition:border-color .3s,background .3s}
+.cllogo:hover{border-color:rgba(10,108,245,.45);background:rgba(10,108,245,.1)}
+.cllogo span{font-family:var(--font-head);font-size:1rem;font-weight:700;letter-spacing:.06em;color:var(--muted);white-space:nowrap;transition:color .3s}
+.cllogo:hover span{color:var(--white)}
+@keyframes cls{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ══════════════════════════════════════
+   PROJECTS
+══════════════════════════════════════ */
+.projsec{background:radial-gradient(ellipse at 50% 100%,rgba(10,108,245,.06),transparent 60%)}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.pc{border-radius:16px;overflow:hidden;border:1px solid var(--border);transition:transform .35s,box-shadow .35s;cursor:pointer}
+.pc:hover{transform:translateY(-8px);box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.pimg{height:240px;position:relative;overflow:hidden;transition:transform .4s var(--ease)}
+.pc:hover .pimg{transform:scale(1.04)}
+.pi1{background:linear-gradient(135deg,#0d2040,#0a3060)}
+.pi2{background:linear-gradient(135deg,#06191a,#083840)}
+.pi3{background:linear-gradient(135deg,#1a0d2e,#2a0f3d)}
+.pimg::after{content:'';position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.pi1::after{content:'\f519';font-family:'Font Awesome 6 Free';font-weight:900;font-size:5rem;color:rgba(10,108,245,.3);display:flex;align-items:center;justify-content:center}
+.pi2::after{content:'\f7c0';font-family:'Font Awesome 6 Free';font-weight:900;font-size:5rem;color:rgba(0,212,255,.2);display:flex;align-items:center;justify-content:center}
+.pi3::after{content:'\f1eb';font-family:'Font Awesome 6 Free';font-weight:900;font-size:5rem;color:rgba(245,166,35,.2);display:flex;align-items:center;justify-content:center}
+.pov{position:absolute;inset:0;background:linear-gradient(180deg,transparent 20%,rgba(4,12,27,.92) 80%);display:flex;flex-direction:column;justify-content:flex-end;padding:24px;opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s}
+.pc:hover .pov{opacity:1;transform:translateY(0)}
+.ptag{display:inline-block;font-family:var(--font-head);font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.25);padding:4px 12px;border-radius:20px;margin-bottom:10px}
+.pov h3{font-family:var(--font-head);font-size:1.15rem;font-weight:700;color:var(--white);margin-bottom:8px}
+.pov p{font-size:.85rem;color:var(--text);line-height:1.6}
+.pmeta{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:var(--card)}
+.pmeta span{font-family:var(--font-head);font-size:.82rem;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:7px}
+.pmeta span i{color:var(--blue)}
+
+/* ══════════════════════════════════════
+   WHY US
+══════════════════════════════════════ */
+.whysec{background:linear-gradient(180deg,var(--navy),var(--deep))}
+.wgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.wc{padding:36px 28px;background:var(--card);border:1px solid var(--border);border-radius:16px;position:relative;overflow:hidden;transition:transform .35s,border-color .35s}
+.wc::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(10,108,245,.08),transparent);opacity:0;transition:opacity .35s}
+.wc:hover{transform:translateY(-6px);border-color:rgba(10,108,245,.4)}
+.wc:hover::after{opacity:1}
+.wnum{position:absolute;top:20px;right:20px;font-family:var(--font-disp);font-size:3.5rem;color:rgba(10,108,245,.1);line-height:1;pointer-events:none}
+.wc i{font-size:1.8rem;color:var(--blue);margin-bottom:20px;display:block;transition:transform .3s}
+.wc:hover i{transform:scale(1.15)}
+.wc h3{font-family:var(--font-head);font-size:1.1rem;font-weight:700;color:var(--white);margin-bottom:12px}
+.wc p{font-size:.88rem;color:var(--muted);line-height:1.7}
+
+/* ══════════════════════════════════════
+   CONTACT
+══════════════════════════════════════ */
+.consec{background:radial-gradient(ellipse at 30% 50%,rgba(10,108,245,.08),transparent 60%)}
+.congrid{display:grid;grid-template-columns:1fr 1.4fr;gap:60px;align-items:start}
+.cinfo{display:flex;flex-direction:column;gap:28px}
+.cii{display:flex;align-items:flex-start;gap:16px;padding:20px 22px;background:var(--card);border:1px solid var(--border);border-radius:12px;transition:border-color .3s,background .3s}
+.cii:hover{border-color:rgba(10,108,245,.4);background:rgba(10,108,245,.08)}
+.cico{width:42px;height:42px;flex-shrink:0;background:rgba(10,108,245,.12);border:1px solid rgba(10,108,245,.3);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.95rem;color:var(--cyan)}
+.cii strong{display:block;font-family:var(--font-head);font-size:.92rem;font-weight:700;color:var(--white);margin-bottom:3px}
+.cii span{font-size:.88rem;color:var(--muted)}
+.socl{display:flex;gap:12px}
+.socl a{width:40px;height:40px;background:var(--card);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.95rem;transition:color .3s,border-color .3s,background .3s}
+.socl a:hover{color:var(--white);border-color:var(--blue);background:rgba(10,108,245,.15)}
+
+.cform{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:40px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.fg{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.fg label{font-family:var(--font-head);font-size:.82rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.fg input,.fg select,.fg textarea{background:rgba(255,255,255,.04);border:1.5px solid var(--border);border-radius:8px;padding:12px 16px;color:var(--white);font-size:.95rem;transition:border-color .25s,background .25s;outline:none;-webkit-appearance:none;resize:vertical}
+.fg input::placeholder,.fg textarea::placeholder{color:var(--muted)}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--blue);background:rgba(10,108,245,.06)}
+.fg select option{background:var(--card);color:var(--white)}
+.fsuccess{display:none;align-items:center;gap:10px;margin-top:16px;padding:14px 18px;background:rgba(0,230,118,.08);border:1px solid rgba(0,230,118,.25);border-radius:8px;color:var(--green);font-family:var(--font-head);font-size:.95rem;font-weight:600}
+.fsuccess.show{display:flex}
+
+/* ══════════════════════════════════════
+   FOOTER
+══════════════════════════════════════ */
+footer{position:relative;z-index:1}
+.ftop{padding:72px 0 48px;background:var(--deep);border-top:1px solid var(--border)}
+.fgrid{display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr;gap:48px}
+.fbrand p{font-size:.9rem;color:var(--muted);line-height:1.7;margin:20px 0 24px}
+.fcol h4{font-family:var(--font-head);font-size:.9rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--white);margin-bottom:20px}
+.fcol ul{display:flex;flex-direction:column;gap:10px}
+.fcol ul li a{font-size:.9rem;color:var(--muted);transition:color .25s,padding-left .25s;display:inline-block}
+.fcol ul li a:hover{color:var(--cyan);padding-left:6px}
+.fcon li{display:flex;align-items:flex-start;gap:10px;font-size:.88rem;color:var(--muted);line-height:1.5}
+.fcon li i{color:var(--blue);margin-top:2px;flex-shrink:0}
+.fbot{padding:20px 0;background:var(--navy);border-top:1px solid rgba(255,255,255,.05)}
+.fbot .container{display:flex;align-items:center;justify-content:space-between}
+.fbot span{font-size:.82rem;color:var(--muted)}
+
+/* ══════════════════════════════════════
+   FLOAT BUTTONS
+══════════════════════════════════════ */
+.wp{position:fixed;bottom:32px;right:32px;z-index:900;width:56px;height:56px;background:#25d366;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:var(--white);box-shadow:0 8px 28px rgba(37,211,102,.4);transition:transform .3s,box-shadow .3s}
+.wp:hover{transform:scale(1.1) translateY(-3px);box-shadow:0 16px 40px rgba(37,211,102,.5)}
+.wpp{position:absolute;width:100%;height:100%;border-radius:50%;background:#25d366;animation:wpa 2.2s ease-out infinite;z-index:-1}
+@keyframes wpa{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.8);opacity:0}}
+.btt{position:fixed;bottom:32px;left:32px;z-index:900;width:44px;height:44px;background:var(--card);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.9rem;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .3s,visibility .3s,transform .3s,color .3s,border-color .3s}
+.btt.show{opacity:1;visibility:visible;transform:translateY(0)}
+.btt:hover{color:var(--white);border-color:var(--blue)}
+
+/* ══════════════════════════════════════
+   REVEAL ANIMATIONS
+══════════════════════════════════════ */
+.ru,.rl,.rr{opacity:0;transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.ru{transform:translateY(40px)}.rl{transform:translateX(-50px)}.rr{transform:translateX(50px)}
+.ru.vis,.rl.vis,.rr.vis{opacity:1;transform:translate(0)}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}.d4{transition-delay:.4s}
+
+/* ══════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════ */
+@media(max-width:1100px){
+  .agrid{grid-template-columns:1fr;gap:48px}
+  .awrap{height:280px}
+  .wgrid{grid-template-columns:repeat(2,1fr)}
+  .statg{grid-template-columns:repeat(2,1fr)}
+  .fgrid{grid-template-columns:1fr 1fr;gap:36px}
+}
+@media(max-width:900px){
+  .hero{flex-direction:column;padding-top:110px;text-align:center}
+  .hvisual{display:none}
+  .hdesc{max-width:100%}
+  .hact{justify-content:center}
+  .htags{justify-content:center}
+  .pgrid{grid-template-columns:1fr}
+  .congrid{grid-template-columns:1fr;gap:36px}
+  .nav-links{position:fixed;inset:0;top:68px;background:rgba(4,12,27,.97);backdrop-filter:blur(20px);flex-direction:column;gap:0;padding:24px;transform:translateX(100%);transition:transform .4s var(--ease)}
+  .nav-links.open{transform:translateX(0)}
+  .nav-links a{padding:16px 0;border-bottom:1px solid var(--border);font-size:1.2rem;width:100%}
+  .nav-links .ncta{margin-top:16px;text-align:center}
+  .ham{display:flex}
+  .frow{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .section{padding:70px 0}
+  .htitle{font-size:clamp(2.5rem,10vw,4rem)}
+  .sgrid{grid-template-columns:1fr}
+  .wgrid{grid-template-columns:1fr}
+  .statg{grid-template-columns:1fr 1fr}
+  .fgrid{grid-template-columns:1fr}
+  .fbot .container{flex-direction:column;gap:8px;text-align:center}
+  .cform{padding:28px 20px}
+}
+</style>
+</head>
+<body>
+
+<canvas id="pcanvas"></canvas>
+<div class="cdot" id="cdot"></div>
+<div class="cring" id="cring"></div>
+
+<!-- ════════════ NAVBAR ════════════ -->
+<header id="navbar">
+  <div class="nav-c">
+    <a href="#home" class="logo">
+      <div class="logo-i">
+        <span class="ls"></span><span class="ls"></span><span class="ls"></span>
+      </div>
+      <div class="logo-t">
+        <span class="logo-m">UNICELLULAR</span>
+        <span class="logo-s">PVT LTD</span>
+      </div>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#home">Home</a>
+      <a href="#services">Services</a>
+      <a href="#about">About</a>
+      <a href="#projects">Projects</a>
+      <a href="#whyus">Why Us</a>
+      <a href="#contact" class="ncta">Get Quote</a>
+    </nav>
+    <button class="ham" id="ham"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<!-- ════════════ HERO ════════════ -->
+<section id="home" class="hero">
+  <div class="hgrid"></div>
+  <div class="hcontent">
+    <div class="hbadge ru"><span class="bdot"></span>Certified Telecom Infrastructure Partner</div>
+    <h1 class="htitle ru d1">
+      <span class="line">CONNECTING</span>
+      <span class="line aline" id="glitchLine">THE NATION</span>
+      <span class="line">TOWER BY TOWER</span>
+    </h1>
+    <p class="hdesc ru d2">End-to-end telecom infrastructure solutions — from tower erection to fiber optic networks — powering seamless connectivity across every zone we serve.</p>
+    <div class="hact ru d3">
+      <a href="#services" class="btn-p"><span>Explore Services</span><i class="fa fa-arrow-right"></i></a>
+      <a href="#contact" class="btn-o"><span>Contact Us</span></a>
+    </div>
+    <div class="htags ru d4">
+      <span>Tower Installation</span><span>Fiber Optic</span><span>BTS Deployment</span><span>Civil Works</span><span>OFC Laying</span>
+    </div>
+  </div>
+
+  <div class="hvisual rr d2">
+    <div class="towerw">
+      <div class="tbody">
+        <div class="srings"><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div></div>
+        <div class="ttop"></div>
+        <div class="tlight"></div>
+        <div class="tseg s1"></div>
+        <div class="tseg s2"></div>
+        <div class="tseg s3"></div>
+        <div class="tseg s4"></div>
+        <div class="dl dl1"></div><div class="dl dl2"></div><div class="dl dl3"></div>
+      </div>
+      <div class="tbase"></div>
+    </div>
+  </div>
+  <div class="hscroll"><span>Scroll</span><div class="sline"></div></div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ttrack" id="ttrack">
+    <span>Tower Erection</span><i class="fa fa-signal"></i>
+    <span>Fiber Optic Cabling</span><i class="fa fa-signal"></i>
+    <span>BTS Installation</span><i class="fa fa-signal"></i>
+    <span>OFC Laying</span><i class="fa fa-signal"></i>
+    <span>Network Infrastructure</span><i class="fa fa-signal"></i>
+    <span>RF Planning</span><i class="fa fa-signal"></i>
+    <span>Civil Works</span><i class="fa fa-signal"></i>
+    <span>Tower Maintenance</span><i class="fa fa-signal"></i>
+    <span>Power Solutions</span><i class="fa fa-signal"></i>
+    <span>FTTH Deployment</span><i class="fa fa-signal"></i>
+    <span>Tower Erection</span><i class="fa fa-signal"></i>
+    <span>Fiber Optic Cabling</span><i class="fa fa-signal"></i>
+    <span>BTS Installation</span><i class="fa fa-signal"></i>
+    <span>OFC Laying</span><i class="fa fa-signal"></i>
+    <span>Network Infrastructure</span><i class="fa fa-signal"></i>
+    <span>RF Planning</span><i class="fa fa-signal"></i>
+    <span>Civil Works</span><i class="fa fa-signal"></i>
+    <span>Tower Maintenance</span><i class="fa fa-signal"></i>
+    <span>Power Solutions</span><i class="fa fa-signal"></i>
+    <span>FTTH Deployment</span><i class="fa fa-signal"></i>
+  </div>
+</div>
+
+<!-- ════════════ SERVICES ════════════ -->
+<section id="services" class="section svcsec">
+  <div class="container">
+    <div class="sheader ru">
+      <span class="stag">What We Do</span>
+      <h2 class="stitle">Our Core Services</h2>
+      <p class="sdesc">Comprehensive telecom infrastructure services delivered with precision, safety, and speed.</p>
+    </div>
+    <div class="sgrid">
+      <div class="sc ru d1" data-tilt><div class="cglow"></div>
+        <div class="sico"><i class="fa fa-broadcast-tower"></i></div>
+        <h3>Tower Erection & Installation</h3>
+        <p>Ground-based towers, rooftop structures, and monopoles — installed with precision and adherence to industry safety standards.</p>
+        <ul><li>GBT & RTT Towers</li><li>Monopoles & Lattice Towers</li><li>Foundation & Civil Works</li></ul>
+        <div class="carrow"><i class="fa fa-arrow-right"></i></div>
+      </div>
+      <div class="sc ru d2" data-tilt><div class="cglow"></div>
+        <div class="sico"><i class="fa fa-wifi"></i></div>
+        <h3>BTS / NE Installation</h3>
+        <p>End-to-end Base Transceiver Station deployment for 4G & 5G networks — antenna mounting, feeder cabling, power integration.</p>
+        <ul><li>Antenna Alignment & Mounting</li><li>Feeder & Jumper Installation</li><li>Power Integration</li></ul>
+        <div class="carrow"><i class="fa fa-arrow-right"></i></div>
+      </div>
+      <div class="sc ru d3" data-tilt><div class="cglow"></div>
+        <div class="sico"><i class="fa fa-project-diagram"></i></div>
+        <h3>Optical Fiber Cable (OFC) Laying</h3>
+        <p>Underground and aerial OFC laying across urban and semi-urban landscapes with minimal disruption and maximum durability.</p>
+        <ul><li>Underground HDD & Trenching</li><li>Aerial OFC Stringing</li><li>Splicing & Testing</li></ul>
+        <div class="carrow"><i class="fa fa-arrow-right"></i></div>
+      </div>
+      <div class="sc ru d1" data-tilt><div class="cglow"></div>
+        <div class="sico"><i class="fa fa-home"></i></div>
+        <h3>FTTH / Last Mile Connectivity</h3>
+        <p>Fiber-to-the-Home deployment connecting end users to high-speed broadband networks through reliable last-mile infrastructure.</p>
+        <ul><li>FTTH Network Design</li><li>ONT/OLT Installation</li><li>Last-Mile Fiber Drop</li></ul>
+        <div class="carrow"><i class="fa fa-arrow-right"></i></div>
+      </div>
+      <div class="sc ru d2" data-tilt><div class="cglow"></div>
+        <div class="sico"><i class="fa fa-tools"></i></div>
+        <h3>Network O&M Services</h3>
+        <p>Round-the-clock operations and maintenance ensuring uptime, performance, and quick fault resolution across your telecom network.</p>
+        <ul><li>Preventive Maintenance</li><li>Fault Resolution & Rollout</li><li>24×7 Field Support</li></ul>
+        <div class="carrow"><i class="fa fa-arrow-right"></i></div>
+      </div>
+      <div class="sc ru d3" data-tilt><div class="cglow"></div>
+        <div class="sico"><i class="fa fa-bolt"></i></div>
+        <h3>Power & Energy Solutions</h3>
+        <p>Reliable power solutions for telecom sites — solar integration, DG sets, battery systems and energy audits for uninterrupted operations.</p>
+        <ul><li>Solar Power Systems</li><li>Battery Backup & DG</li><li>Energy Auditing</li></ul>
+        <div class="carrow"><i class="fa fa-arrow-right"></i></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ ABOUT ════════════ -->
+<section id="about" class="section aboutsec">
+  <div class="container">
+    <div class="agrid">
+      <div class="awrap rl">
+        <div class="abg"></div>
+        <div class="atower"><i class="fa fa-broadcast-tower"></i></div>
+        <div class="asc">
+          <div class="asci"><span class="asnn" data-count="500">0</span><span>+</span><span class="ascl">Sites Deployed</span></div>
+          <div class="ascdiv"></div>
+          <div class="asci"><span class="asnn" data-count="12">0</span><span>+</span><span class="ascl">Years Experience</span></div>
+          <div class="ascdiv"></div>
+          <div class="asci"><span class="asnn" data-count="50">0</span><span>+</span><span class="ascl">Expert Workforce</span></div>
+        </div>
+        <div class="acbadge"><i class="fa fa-shield-alt"></i><span>ISO Certified<br/>Infrastructure Partner</span></div>
+      </div>
+      <div class="acon rr">
+        <span class="stag">Who We Are</span>
+        <h2 class="stitle">Building Tomorrow's<br/>Telecom Infrastructure</h2>
+        <p>Unicellular Pvt Ltd is a leading telecom infrastructure company delivering cutting-edge deployment, installation, and maintenance services to major telecom operators and ISPs.</p>
+        <p>With over a decade of expertise, our seasoned team of engineers and technicians ensures every project — from a single tower installation to large-scale fiber rollouts — is executed flawlessly, on time, and within budget.</p>
+        <div class="afeats">
+          <div class="afi"><div class="afic"><i class="fa fa-check-circle"></i></div><div><strong>Proven Track Record</strong><span>Trusted by top-tier telecom operators across multiple projects</span></div></div>
+          <div class="afi"><div class="afic"><i class="fa fa-check-circle"></i></div><div><strong>Skilled Workforce</strong><span>Certified engineers, climbers & civil teams with rigorous safety training</span></div></div>
+          <div class="afi"><div class="afic"><i class="fa fa-check-circle"></i></div><div><strong>End-to-End Solutions</strong><span>From RF planning and civil works to commissioning and O&M</span></div></div>
+        </div>
+        <a href="#contact" class="btn-p"><span>Partner With Us</span><i class="fa fa-arrow-right"></i></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ STATS ════════════ -->
+<section id="stats" class="section statsec">
+  <div class="stbgo"></div>
+  <div class="container">
+    <div class="sheader ru"><span class="stag">Our Impact</span><h2 class="stitle">Numbers That Speak</h2></div>
+    <div class="statg">
+      <div class="stc ru d1"><div class="stico"><i class="fa fa-broadcast-tower"></i></div><div class="stn"><span class="counter" data-target="500">0</span><span class="stplus">+</span></div><div class="stl">Towers Installed</div></div>
+      <div class="stc ru d2"><div class="stico"><i class="fa fa-ruler-combined"></i></div><div class="stn"><span class="counter" data-target="2000">0</span><span class="stplus">+ KM</span></div><div class="stl">Fiber Cable Laid</div></div>
+      <div class="stc ru d3"><div class="stico"><i class="fa fa-users"></i></div><div class="stn"><span class="counter" data-target="50">0</span><span class="stplus">+</span></div><div class="stl">Skilled Professionals</div></div>
+      <div class="stc ru d4"><div class="stico"><i class="fa fa-handshake"></i></div><div class="stn"><span class="counter" data-target="15">0</span><span class="stplus">+</span></div><div class="stl">Telecom Clients</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ CLIENTS ════════════ -->
+<section class="section clsec">
+  <div class="container">
+    <div class="sheader ru"><span class="stag">Trusted By</span><h2 class="stitle">Our Telecom Partners</h2></div>
+    <div class="clscroll">
+      <div class="cltrack">
+        <div class="cllogo"><span>Airtel</span></div><div class="cllogo"><span>Jio</span></div>
+        <div class="cllogo"><span>Vodafone Idea</span></div><div class="cllogo"><span>BSNL</span></div>
+        <div class="cllogo"><span>Indus Towers</span></div><div class="cllogo"><span>ATC India</span></div>
+        <div class="cllogo"><span>Sterlite Tech</span></div><div class="cllogo"><span>Ericsson</span></div>
+        <div class="cllogo"><span>Nokia</span></div><div class="cllogo"><span>Huawei</span></div>
+        <div class="cllogo"><span>Airtel</span></div><div class="cllogo"><span>Jio</span></div>
+        <div class="cllogo"><span>Vodafone Idea</span></div><div class="cllogo"><span>BSNL</span></div>
+        <div class="cllogo"><span>Indus Towers</span></div><div class="cllogo"><span>ATC India</span></div>
+        <div class="cllogo"><span>Sterlite Tech</span></div><div class="cllogo"><span>Ericsson</span></div>
+        <div class="cllogo"><span>Nokia</span></div><div class="cllogo"><span>Huawei</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ PROJECTS ════════════ -->
+<section id="projects" class="section projsec">
+  <div class="container">
+    <div class="sheader ru"><span class="stag">Portfolio</span><h2 class="stitle">Featured Projects</h2><p class="sdesc">A glimpse of the infrastructure we've proudly built and maintained.</p></div>
+    <div class="pgrid">
+      <div class="pc ru d1">
+        <div class="pimg pi1"><div class="pov"><span class="ptag">Tower Installation</span><h3>Multi-Operator GBT Deployment</h3><p>Installation of 60m GBT towers supporting multiple operator equipment with full civil and electrical works.</p></div></div>
+        <div class="pmeta"><span><i class="fa fa-broadcast-tower"></i>60 Sites</span><span><i class="fa fa-clock"></i>2024</span></div>
+      </div>
+      <div class="pc ru d2">
+        <div class="pimg pi2"><div class="pov"><span class="ptag">OFC Laying</span><h3>Urban Fiber Network Rollout</h3><p>500 km underground fiber optic cable laying across dense urban corridors using HDD and micro-trenching.</p></div></div>
+        <div class="pmeta"><span><i class="fa fa-ruler-combined"></i>500 KM</span><span><i class="fa fa-clock"></i>2023</span></div>
+      </div>
+      <div class="pc ru d3">
+        <div class="pimg pi3"><div class="pov"><span class="ptag">5G Deployment</span><h3>5G Small Cell Rollout</h3><p>Installation and commissioning of 5G small cells across commercial hubs for enhanced network densification.</p></div></div>
+        <div class="pmeta"><span><i class="fa fa-wifi"></i>120 Nodes</span><span><i class="fa fa-clock"></i>2024</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ WHY US ════════════ -->
+<section id="whyus" class="section whysec">
+  <div class="container">
+    <div class="sheader ru"><span class="stag">Why Unicellular</span><h2 class="stitle">The Unicellular Advantage</h2></div>
+    <div class="wgrid">
+      <div class="wc ru d1"><div class="wnum">01</div><i class="fa fa-hard-hat"></i><h3>Safety First Culture</h3><p>Every team member follows strict safety protocols. Zero-compromise on site safety, height work, and electrical standards.</p></div>
+      <div class="wc ru d2"><div class="wnum">02</div><i class="fa fa-tachometer-alt"></i><h3>Fast Turnaround</h3><p>Efficient project planning and dedicated resources ensure fastest deployment timelines without sacrificing quality.</p></div>
+      <div class="wc ru d3"><div class="wnum">03</div><i class="fa fa-certificate"></i><h3>Certified Excellence</h3><p>ISO-certified processes and compliance with DOT and TRAI guidelines on every project we undertake.</p></div>
+      <div class="wc ru d4"><div class="wnum">04</div><i class="fa fa-headset"></i><h3>24×7 Support</h3><p>Dedicated operations center with round-the-clock monitoring and rapid field response teams for all critical issues.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ CONTACT ════════════ -->
+<section id="contact" class="section consec">
+  <div class="container">
+    <div class="sheader ru"><span class="stag">Get In Touch</span><h2 class="stitle">Let's Build Together</h2><p class="sdesc">Have a project in mind? Our team is ready to deliver industry-leading telecom infrastructure solutions.</p></div>
+    <div class="congrid">
+      <div class="cinfo rl">
+        <div class="cii"><div class="cico"><i class="fa fa-map-marker-alt"></i></div><div><strong>Registered Office</strong><span>New Delhi – 110001, India</span></div></div>
+        <div class="cii"><div class="cico"><i class="fa fa-phone-alt"></i></div><div><strong>Call Us</strong><span>+91 98XXX XXXXX</span></div></div>
+        <div class="cii"><div class="cico"><i class="fa fa-envelope"></i></div><div><strong>Email</strong><span>info@unicellularpvtltd.com</span></div></div>
+        <div class="cii"><div class="cico"><i class="fa fa-clock"></i></div><div><strong>Working Hours</strong><span>Mon – Sat: 9:00 AM – 6:00 PM</span></div></div>
+        <div class="socl">
+          <a href="#"><i class="fab fa-linkedin-in"></i></a>
+          <a href="#"><i class="fab fa-twitter"></i></a>
+          <a href="#"><i class="fab fa-whatsapp"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+        </div>
+      </div>
+      <form class="cform rr" id="cform">
+        <div class="frow">
+          <div class="fg"><label>Full Name</label><input type="text" placeholder="Your full name" required/></div>
+          <div class="fg"><label>Phone Number</label><input type="tel" placeholder="+91 XXXXX XXXXX" required/></div>
+        </div>
+        <div class="fg"><label>Email Address</label><input type="email" placeholder="you@company.com" required/></div>
+        <div class="fg"><label>Service Required</label>
+          <select>
+            <option value="">Select a service</option>
+            <option>Tower Erection & Installation</option>
+            <option>BTS / NE Installation</option>
+            <option>OFC Laying</option>
+            <option>FTTH / Last Mile Connectivity</option>
+            <option>Network O&M Services</option>
+            <option>Power & Energy Solutions</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="fg"><label>Message</label><textarea rows="4" placeholder="Describe your project or requirement..."></textarea></div>
+        <button type="submit" class="btn-p fw"><span>Send Enquiry</span><i class="fa fa-paper-plane"></i></button>
+        <div class="fsuccess" id="fsuccess"><i class="fa fa-check-circle"></i> Thank you! We'll get back to you within 24 hours.</div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ FOOTER ════════════ -->
+<footer>
+  <div class="ftop">
+    <div class="container">
+      <div class="fgrid">
+        <div class="fbrand">
+          <a href="#home" class="logo">
+            <div class="logo-i"><span class="ls"></span><span class="ls"></span><span class="ls"></span></div>
+            <div class="logo-t"><span class="logo-m">UNICELLULAR</span><span class="logo-s">PVT LTD</span></div>
+          </a>
+          <p>Leading telecom infrastructure company providing end-to-end tower, fiber, and network deployment solutions.</p>
+          <div class="socl">
+            <a href="#"><i class="fab fa-linkedin-in"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-whatsapp"></i></a>
+          </div>
+        </div>
+        <div class="fcol"><h4>Services</h4><ul>
+          <li><a href="#services">Tower Erection</a></li><li><a href="#services">BTS Installation</a></li>
+          <li><a href="#services">OFC Laying</a></li><li><a href="#services">FTTH Deployment</a></li>
+          <li><a href="#services">Network O&M</a></li><li><a href="#services">Power Solutions</a></li>
+        </ul></div>
+        <div class="fcol"><h4>Company</h4><ul>
+          <li><a href="#about">About Us</a></li><li><a href="#projects">Projects</a></li>
+          <li><a href="#whyus">Why Us</a></li><li><a href="#contact">Contact</a></li>
+          <li><a href="#">Careers</a></li>
+        </ul></div>
+        <div class="fcol"><h4>Contact</h4><ul class="fcon">
+          <li><i class="fa fa-map-marker-alt"></i>New Delhi – 110001, India</li>
+          <li><i class="fa fa-phone-alt"></i>+91 98XXX XXXXX</li>
+          <li><i class="fa fa-envelope"></i>info@unicellularpvtltd.com</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+  <div class="fbot">
+    <div class="container">
+      <span>© 2024 Unicellular Pvt Ltd. All Rights Reserved.</span>
+      <span>CIN: U74999DL2012PTC000000</span>
+    </div>
+  </div>
+</footer>
+
+<a href="https://wa.me/919800000000" class="wp" target="_blank"><i class="fab fa-whatsapp"></i><span class="wpp"></span></a>
+<button class="btt" id="btt"><i class="fa fa-chevron-up"></i></button>
+
+<script>
+(function(){
+"use strict";
+
+/* ── PARTICLES ── */
+const canvas=document.getElementById('pcanvas');
+const ctx=canvas.getContext('2d');
+let particles=[];
+
+function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+
+class Particle{
+  constructor(){this.reset();}
+  reset(){
+    this.x=Math.random()*canvas.width;
+    this.y=Math.random()*canvas.height;
+    this.vx=(Math.random()-.5)*.6;
+    this.vy=(Math.random()-.5)*.6;
+    this.r=Math.random()*1.8+.4;
+    this.a=Math.random()*.6+.1;
+    this.col=Math.random()>.5?'10,108,245':'0,212,255';
+  }
+  update(){
+    this.x+=this.vx;this.y+=this.vy;
+    if(this.x<0||this.x>canvas.width)this.vx*=-1;
+    if(this.y<0||this.y>canvas.height)this.vy*=-1;
+  }
+  draw(){
+    ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(${this.col},${this.a})`;ctx.fill();
+  }
+}
+
+function connect(){
+  const d=130;
+  for(let i=0;i<particles.length;i++)
+    for(let j=i+1;j<particles.length;j++){
+      const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y;
+      const dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<d){
+        ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);
+        ctx.strokeStyle=`rgba(10,108,245,${.15*(1-dist/d)})`;ctx.lineWidth=.6;ctx.stroke();
+      }
+    }
+}
+
+function init(){
+  const n=Math.min(Math.floor(canvas.width*canvas.height/18000),90);
+  particles=Array.from({length:n},()=>new Particle());
+}
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p=>{p.update();p.draw();});
+  connect();
+  requestAnimationFrame(animate);
+}
+
+window.addEventListener('resize',()=>{resize();init();});
+resize();init();animate();
+
+/* ── CURSOR ── */
+const dot=document.getElementById('cdot'),ring=document.getElementById('cring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  dot.style.left=mx+'px';dot.style.top=my+'px';
+});
+(function follow(){
+  rx+=(mx-rx)*.12;ry+=(my-ry)*.12;
+  ring.style.left=rx+'px';ring.style.top=ry+'px';
+  requestAnimationFrame(follow);
+})();
+document.querySelectorAll('a,button,.sc,.pc,.wc').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{dot.style.transform='translate(-50%,-50%) scale(2)';ring.style.borderColor='rgba(245,166,35,.8)';});
+  el.addEventListener('mouseleave',()=>{dot.style.transform='translate(-50%,-50%) scale(1)';ring.style.borderColor='rgba(0,212,255,.5)';});
+});
+
+/* ── NAVBAR ── */
+const nb=document.getElementById('navbar');
+const ham=document.getElementById('ham');
+const nl=document.getElementById('navLinks');
+window.addEventListener('scroll',()=>nb.classList.toggle('scrolled',window.scrollY>60));
+ham.addEventListener('click',()=>{ham.classList.toggle('open');nl.classList.toggle('open');document.body.style.overflow=nl.classList.contains('open')?'hidden':'';});
+nl.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{ham.classList.remove('open');nl.classList.remove('open');document.body.style.overflow='';}));
+
+/* ── REVEAL ── */
+const revEls=document.querySelectorAll('.ru,.rl,.rr');
+const revObs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis');});},{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+revEls.forEach(el=>revObs.observe(el));
+
+/* ── COUNTERS ── */
+function animCount(el,target,dur=2000){
+  let s=0;const step=target/(dur/16);
+  const t=setInterval(()=>{
+    s+=step;
+    if(s>=target){el.textContent=target.toLocaleString();clearInterval(t);}
+    else el.textContent=Math.floor(s).toLocaleString();
+  },16);
+}
+const cObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting&&!e.target.dataset.done){
+      e.target.dataset.done=1;
+      const t=parseInt(e.target.dataset.target||e.target.dataset.count,10);
+      animCount(e.target,t);
+    }
+  });
+},{threshold:.4});
+document.querySelectorAll('.counter,.asnn').forEach(el=>cObs.observe(el));
+
+/* ── TILT ── */
+document.querySelectorAll('[data-tilt]').forEach(c=>{
+  c.addEventListener('mousemove',e=>{
+    const r=c.getBoundingClientRect();
+    const rx2=((e.clientY-r.top-r.height/2)/r.height)*-8;
+    const ry2=((e.clientX-r.left-r.width/2)/r.width)*8;
+    c.style.transform=`translateY(-8px) perspective(600px) rotateX(${rx2}deg) rotateY(${ry2}deg)`;
+  });
+  c.addEventListener('mouseleave',()=>c.style.transform='');
+});
+
+/* ── PROJECT 3D ── */
+document.querySelectorAll('.pc').forEach(c=>{
+  c.addEventListener('mousemove',e=>{
+    const r=c.getBoundingClientRect();
+    const rx2=((e.clientY-r.top-r.height/2)/r.height)*-5;
+    const ry2=((e.clientX-r.left-r.width/2)/r.width)*5;
+    c.style.transform=`translateY(-8px) perspective(800px) rotateX(${rx2}deg) rotateY(${ry2}deg)`;
+  });
+  c.addEventListener('mouseleave',()=>c.style.transform='');
+});
+
+/* ── FORM ── */
+const form=document.getElementById('cform');
+const succ=document.getElementById('fsuccess');
+form&&form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const btn=form.querySelector('button[type=submit]');
+  const orig=btn.innerHTML;
+  btn.innerHTML='<span>Sending...</span><i class="fa fa-spinner fa-spin"></i>';
+  btn.disabled=true;
+  setTimeout(()=>{btn.innerHTML=orig;btn.disabled=false;succ.classList.add('show');form.reset();setTimeout(()=>succ.classList.remove('show'),5000);},1800);
+});
+
+/* ── BACK TOP ── */
+const btt=document.getElementById('btt');
+window.addEventListener('scroll',()=>btt.classList.toggle('show',window.scrollY>400));
+btt.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+
+/* ── TICKER PAUSE ── */
+const tt=document.getElementById('ttrack');
+tt&&tt.addEventListener('mouseenter',()=>tt.style.animationPlayState='paused');
+tt&&tt.addEventListener('mouseleave',()=>tt.style.animationPlayState='running');
+
+/* ── GLITCH ── */
+const gl=document.getElementById('glitchLine');
+if(gl){
+  const orig=gl.textContent;
+  const chars='▓█▒░╔╗╝╚│─';
+  let busy=false;
+  function glitch(){
+    if(busy)return;busy=true;let i=0;
+    const iv=setInterval(()=>{
+      gl.textContent=orig.split('').map((ch,idx)=>{
+        if(idx<i)return orig[idx];
+        if(ch===' ')return ' ';
+        return chars[Math.floor(Math.random()*chars.length)];
+      }).join('');
+      if(i>=orig.length){clearInterval(iv);gl.textContent=orig;busy=false;}
+      i+=1.2;
+    },40);
+  }
+  setInterval(glitch,4500);
+}
+
+/* ── PARALLAX HERO ── */
+const hv=document.querySelector('.hvisual');
+const hs=document.getElementById('home');
+if(hs&&hv){
+  hs.addEventListener('mousemove',e=>{
+    const r=hs.getBoundingClientRect();
+    const dx=(e.clientX-r.left-r.width/2)/(r.width/2);
+    const dy=(e.clientY-r.top-r.height/2)/(r.height/2);
+    hv.style.transform=`translate(${dx*14}px,${dy*10}px)`;
+  });
+  hs.addEventListener('mouseleave',()=>hv.style.transform='');
+}
+
+/* ── SMOOTH SCROLL ── */
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',function(e){
+    const t=document.querySelector(this.getAttribute('href'));
+    if(t){e.preventDefault();window.scrollTo({top:t.offsetTop-72,behavior:'smooth'});}
+  });
+});
+
+console.log('%c⚡ Unicellular Pvt Ltd — Built for the Future of Connectivity','color:#00d4ff;font-size:14px;font-weight:bold;');
+})();
+</script>
+</body>
+</html>
