@@ -346,3 +346,17 @@ footer{position:relative;z-index:1}
   .fbot .container{flex-direction:column;gap:8px;text-align:center}
   .cform{padding:28px 20px}
 }
+.main-logo {
+  height: 80px;
+  width: auto;
+  display: block;
+}
+
+#navbar.scrolled .main-logo {
+  height: 42px;
+  transition: 0.3s ease;
+}
+.main-logo {
+  height: 70px;
+  
+}
