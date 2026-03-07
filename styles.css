@@ -1,11 +1,31 @@
 :root{
-  --navy:#040c1b;--deep:#071428;--card:#0b1e38;--card2:#0d2040;
-  --blue:#0a6cf5;--blue-lt:#2584ff;--cyan:#00d4ff;--accent:#f5a623;
-  --green:#00e676;--text:#c0d4ee;--muted:#4a6585;
-  --border:rgba(10,108,245,.18);--white:#ffffff;
+  /* Background colors (lighter than before) */
+  --navy:#0a1a33;
+  --deep:#0e2342;
+  --card:#122a4d;
+  --card2:#142f55;
+
+  /* Accent colors */
+  --blue:#0a6cf5;
+  --blue-lt:#2584ff;
+  --cyan:#00d4ff;
+  --accent:#f5a623;
+  --green:#00e676;
+
+  /* Text colors */
+  --text:#d6e6ff;
+  --muted:#7f9bb8;
+  --white:#ffffff;
+
+  /* Borders */
+  --border:rgba(10,108,245,.18);
+
+  /* Fonts */
   --font-disp:'Bebas Neue',sans-serif;
   --font-head:'Rajdhani',sans-serif;
   --font-body:'IBM Plex Sans',sans-serif;
+
+  /* Animation */
   --ease:cubic-bezier(.25,.46,.45,.94);
 }
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
